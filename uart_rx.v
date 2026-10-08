@@ -3,10 +3,10 @@ module uart_rx(
     input rst,
     input in,
     output reg [7:0] data,
-    output reg parity_check,
+    output parity_check,
     output reg done
 );
-    parameter BAUD = 115200, CALC = (100000000/BAUD) - 1;
+    parameter BAUD = 115200, FREQ = 100000000 CALC = (FREQ/BAUD) - 1;
     localparam IDLE = 0, START = 1, WAIT = 2, DATA = 3, PARITY = 4, STOP = 5, DONE = 6;
 
     reg [28:0] count;
@@ -30,7 +30,7 @@ module uart_rx(
                     state <= START;
                 end
                 START : begin
-                    if(in == 0)begin
+                    if(!in)begin
                         state <= WAIT;
                     end
                     else begin
@@ -87,6 +87,7 @@ module uart_rx(
                     done <= 1;
                     state <= IDLE;
                 end
+                default : state <= IDLE;
             endcase
         end
     end
